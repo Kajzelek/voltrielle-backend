@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: chargewise
+      POSTGRES_USER: chargewise
+      POSTGRES_PASSWORD: chargewise
+    ports:
+      - "5432:5432"
+    volumes:
+      - chargewise-data:/var/lib/postgresql/data
+
+volumes:
+  chargewise-data:
