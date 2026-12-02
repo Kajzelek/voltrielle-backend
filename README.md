@@ -35,6 +35,10 @@ The API is available at `http://localhost:8080`.
 
 The default database settings match `docker-compose.yml`. Override them with `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD`. Other optional settings are `SERVER_PORT`, `FRONTEND_ORIGIN`, and `CARBON_INTENSITY_BASE_URL`.
 
+## Deploy
+
+The repository includes a `Dockerfile` for platforms that deploy containerized services. Configure a PostgreSQL database and set `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD` in the hosting provider. The API listens on the provider's `PORT` value. Set `FRONTEND_ORIGIN` to the deployed frontend's origin so browsers can call the API.
+
 ## API routes
 
 | Method | Route | Description |
