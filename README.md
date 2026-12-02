@@ -1,35 +1,54 @@
-# ChargeWise
+# Voltrielle Backend
 
-ChargeWise is an electric vehicle charging planner. The assignment calls for a separate web frontend, a backend API, cloud-hosted data storage, three days of Great Britain energy mix data, a green charging window calculator, and persistent charger reservations.
+Spring Boot REST API for the Voltrielle electric vehicle charging app. It serves charger locations, charger reservations, and Great Britain energy data.
 
-## Planned structure
+## Features
 
-- `frontend/` - React + TypeScript single-page application.
-- `src/main/java/` - Spring Boot REST API.
-- PostgreSQL - charger and reservation storage.
+- List charger locations from a seeded London sample.
+- Create, list, and cancel charging reservations.
+- Prevent overlapping reservations for the same charger.
+- Read generation mix and carbon intensity data from the NESO Carbon Intensity API.
+- Find a lower-carbon forecast window for charging durations from one to six hours.
 
-## Local development
+Charger locations are based on ESB Energy's January 2025 London list. This is a historical sample, not a live feed. Current charger availability and public access are not verified. Source: [ESB Energy charge-point locations](https://www.esbenergy.co.uk/docs/default-source/business-solutions/charge-point-locations-jan-2025.pdf).
 
-1. Start PostgreSQL with `docker compose up -d postgres`.
-2. Run the backend with `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`).
-3. Run the frontend from `frontend/` with `npm install` and `npm run dev`.
+## Requirements
 
-The API uses `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `SERVER_PORT`, `FRONTEND_ORIGIN`, and `CARBON_INTENSITY_BASE_URL` environment variables. Local database defaults match `docker-compose.yml`.
+- Java 21
+- Docker Desktop with Docker Compose, or a local PostgreSQL 17 database
 
-## External energy data
+## Run locally
 
-The application uses the official NESO Carbon Intensity API. Generation mix is available for current and historical settlement periods; forward regional carbon intensity forecasts are available up to 48 hours. The UI/API must label those as different measures and show unavailable future generation mix as unavailable instead of inventing values.
+From this repository directory, start PostgreSQL:
 
-## Charger sample data
+```powershell
+docker compose up -d postgres
+```
 
-The backend seeds a set of London charger locations from ESB Energy's January 2025 charge-point list to make search and reservation flows usable in a demo. This is a historical snapshot, not a live feed: charger status and current public access are not verified. Source: https://www.esbenergy.co.uk/docs/default-source/business-solutions/charge-point-locations-jan-2025.pdf
+Start the API:
 
-## Delivery checklist
+```powershell
+.\mvnw.cmd spring-boot:run
+```
 
-- [ ] Responsive Polish and English frontend with light/dark themes.
-- [ ] Three day energy-mix overview and renewable share calculation.
-- [ ] Greenest charging window for a 1-6 hour duration.
-- [ ] Charger list, reservation creation, calendar/list view, and cancellation.
-- [ ] API validation and overlap protection per charger.
-- [ ] Backend and frontend tests for the main calculations and reservation rules.
-- [ ] Deployment and hosted database configuration documented.
+The API is available at `http://localhost:8080`.
+
+The default database settings match `docker-compose.yml`. Override them with `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD`. Other optional settings are `SERVER_PORT`, `FRONTEND_ORIGIN`, and `CARBON_INTENSITY_BASE_URL`.
+
+## API routes
+
+| Method | Route | Description |
+| --- | --- | --- |
+| `GET` | `/api/chargers` | List chargers |
+| `GET` | `/api/reservations` | List reservations |
+| `POST` | `/api/reservations` | Create a reservation |
+| `DELETE` | `/api/reservations/{id}` | Cancel a reservation |
+| `GET` | `/api/energy/mix?date=YYYY-MM-DD` | Generation mix for a UTC date; `date` is optional |
+| `GET` | `/api/energy/forecast` | Carbon-intensity forecast |
+| `GET` | `/api/energy/best-window?hours=2` | Lowest forecast carbon-intensity window, for 1–6 hours |
+
+## Run tests
+
+```powershell
+.\mvnw.cmd test
+```
